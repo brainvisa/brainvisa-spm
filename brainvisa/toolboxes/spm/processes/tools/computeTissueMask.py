@@ -144,28 +144,28 @@ signature = Signature(
         section=output),
     'intracranial_labels', Boolean(section=labels),
     'intracranial_native_labels', WriteDiskItem(
-        'T1 MRI intracranial labels',
+        'Head tissue labels',
         ['gz compressed NIFTI-1 image', 'NIFTI-1 image'],
-        requiredAttributes={'space': 't1mri'},
+        requiredAttributes={'space': 't1mri', 'labels_type': 'intracranial'},
         section=labels),
     'intracranial_native_translation', WriteDiskItem(
-        'T1 MRI intracranial labels translation',
+        'Head tissue labels translation',
         'JSON file',
-        requiredAttributes={'space': 't1mri'},
+        requiredAttributes={'space': 't1mri', 'labels_type': 'intracranial'},
         section=labels),
     'head_labels', Boolean(section=labels),
     'white_lesion_mask', ReadDiskItem('4D Volume',
                                       ['gz compressed NIFTI-1 image', 'NIFTI-1 image'],
                                       section=labels),
     'head_native_labels', WriteDiskItem(
-        'T1 MRI intracranial labels',
+        'Head tissue labels',
         ['gz compressed NIFTI-1 image', 'NIFTI-1 image'],
-        requiredAttributes={'space': 't1mri'},
+        requiredAttributes={'space': 't1mri', 'labels_type': 'head'},
         section=labels),
     'head_native_translation', WriteDiskItem(
-        'T1 MRI intracranial labels translation',
+        'Head tissue labels translation',
         'JSON file',
-        requiredAttributes={'space': 't1mri'},
+        requiredAttributes={'space': 't1mri', 'labels_type': 'head'},
         section=labels),
 )
 
