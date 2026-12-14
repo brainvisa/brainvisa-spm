@@ -193,6 +193,7 @@ def initialization(self):
     self.linkParameters('scalp_native', 'grey_native')
     self.linkParameters('background_native', 'grey_native')
 
+    self.linkParameters("grey_native_mask", "grey_native")
     self.linkParameters("white_native_mask", "grey_native_mask")
     self.linkParameters("csf_native_mask", "grey_native_mask")
     self.linkParameters("skull_native_mask", "grey_native_mask")
