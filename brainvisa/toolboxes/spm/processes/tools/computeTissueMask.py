@@ -153,16 +153,16 @@ signature = Signature(
         'JSON file',
         requiredAttributes={'space': 't1mri'},
         section=labels),
-    'cranial_labels', Boolean(section=labels),
+    'head_labels', Boolean(section=labels),
     'white_lesion_mask', ReadDiskItem('4D Volume',
                                       ['gz compressed NIFTI-1 image', 'NIFTI-1 image'],
                                       section=labels),
-    'cranial_native_labels', WriteDiskItem(
+    'head_native_labels', WriteDiskItem(
         'T1 MRI intracranial labels',
         ['gz compressed NIFTI-1 image', 'NIFTI-1 image'],
         requiredAttributes={'space': 't1mri'},
         section=labels),
-    'cranial_native_translation', WriteDiskItem(
+    'head_native_translation', WriteDiskItem(
         'T1 MRI intracranial labels translation',
         'JSON file',
         requiredAttributes={'space': 't1mri'},
@@ -201,13 +201,14 @@ def initialization(self):
     self.linkParameters("background_native_mask", "grey_native_mask")
     self.linkParameters("intracranial_native_labels", "grey_native_mask")
     self.linkParameters("intracranial_native_translation", "grey_native_mask")
-    self.linkParameters("cranial_native_translation", "cranial_native_labels")
+    self.linkParameters("head_native_labels", "grey_native_mask")
+    self.linkParameters("head_native_translation", "head_native_labels")
     
     self.linkParameters(None,
                         ("grey_mask", "white_mask", "csf_mask", "skull_mask", "scalp_mask", "background_mask"),
                         self._update_tissue_mask)
     self.linkParameters(None, "method", self._update_method)
-    self.linkParameters(None, ('intracranial_labels', 'cranial_labels'), self._update_labels)
+    self.linkParameters(None, ('intracranial_labels', 'head_labels'), self._update_labels)
 
     self.threshold = 0.2 # Chetelat G, Desgranges B, Landeau B, Mezenge F, Poline JB, de la Sayette V, et al. Direct voxel- based comparison between grey matter hypometabolism and atrophy in Alzheimer's disease. Brain 2008; 131: 60-71.
     self.method = 'maxProbability'
@@ -217,7 +218,7 @@ def initialization(self):
     self.scalp_mask = False
     self.background_mask = False
     self.intracranial_labels = False
-    self.cranial_labels = True
+    self.head_labels = True
 
 
 def execution(self, context):
@@ -252,8 +253,8 @@ def execution(self, context):
             self.compareProbabilityMapToList(context, self.scalp_native, self.scalp_native_mask, [self.grey_native, self.white_native, self.csf_native, self.skull_native, self.scalp_native])
         if self.intracranial_labels:
             self.createIntracranialLabel(context)
-        if self.cranial_labels:
-            self.create_cranial_label(context)
+        if self.head_labels:
+            self.create_head_label(context)
 
 
 def createIntracranialLabel(self, context):
@@ -297,12 +298,12 @@ def createIntracranialLabel(self, context):
     f.close()
 
 
-def create_cranial_label(self, context):
+def create_head_label(self, context):
     """
-    Function to create cranial labels image from masks.
+    Function to create head labels image from masks.
     
     The labels used are gre, white, csf, skull and scalp. If present it uses white lesions
-    to create another label. This cranial label is usefull for partial volume correction
+    to create another label. This head label is usefull for partial volume correction
     in nuclear imaging toolbox.
     """
     if self.grey_native_mask and self.white_native_mask and self.csf_native_mask and self.skull_native_mask and self.scalp_native_mask:
@@ -343,7 +344,7 @@ def create_cranial_label(self, context):
         
         data = {'1': 'grey', '2': 'white', '3': 'csf', '4': 'skull', '5': 'scalp'}
         
-        # Enhanced cranial labels with white lesions
+        # Enhanced head labels with white lesions
         if self.white_lesion_mask:
             lesions = aims.read(self.white_lesion_mask.fullPath())
             lesions_array = np.array(lesions)
@@ -351,13 +352,13 @@ def create_cranial_label(self, context):
             array[np.where(np.logical_and(lesions_array > 0, array != 1))] = 6
             data['6'] = 'white_lesions'
             
-        aims.write(volume, self.cranial_native_labels.fullPath())
+        aims.write(volume, self.head_native_labels.fullPath())
 
-        f = open(self.cranial_native_translation.fullPath(), 'w')
+        f = open(self.head_native_translation.fullPath(), 'w')
         json.dump(data, f, indent=2)
         f.close()
     else:
-        context.error("Cranial labels needs grey, white, csf, skull and scalp mask to be created!")
+        context.error("Head labels needs grey, white, csf, skull and scalp mask to be created!")
 
 
 def compareProbabilityMapToList(self, context, prob_map, prob_map_output, prob_maps_to_compare):
@@ -381,13 +382,13 @@ def _update_labels(self, *sources):
     else:
         self.setDisable('intracranial_native_labels', 'intracranial_native_translation')
     
-    if self.cranial_labels:
+    if self.head_labels:
         self.setEnable('white_lesion_mask',
-                       'cranial_native_labels', 'cranial_native_translation')
+                       'head_native_labels', 'head_native_translation')
         self.setOptional('white_lesion_mask')
     else:
         self.setDisable('white_lesion_mask',
-                        'cranial_native_labels', 'cranial_native_translation')
+                        'head_native_labels', 'head_native_translation')
     
     self.changeSignature(self.signature)
     
