@@ -386,6 +386,8 @@ def _update_labels(self, *sources):
         self.setEnable('white_lesion_mask',
                        'head_native_labels', 'head_native_translation')
         self.setOptional('white_lesion_mask')
+        self.skull_mask = True
+        self.scalp_mask = True
     else:
         self.setDisable('white_lesion_mask',
                         'head_native_labels', 'head_native_translation')
