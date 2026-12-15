@@ -58,8 +58,6 @@ FileType('FLAIR MRI mid-point average', '3D Volume')
 FileType('Divergence map', '3D Volume')
 FileType('Divergence rate', '3D Volume')
 ##
-FileType('T1 MRI intracranial labels', 'Label volume')
-FileType('T1 MRI intracranial labels translation', 'Text file', 'JSON file')
 FileType('SPM tissue volumes', 'CSV file')
 FileType('PET dynamic SPM realign results', 'Text file')
 
